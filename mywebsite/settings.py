@@ -14,7 +14,8 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
-if os.getenv("DJANGO_ENV") != "production":
+# CI test settings come from the job environment, not a developer's local .env file.
+if os.getenv("DJANGO_ENV") not in {"production", "test"}:
     from dotenv import load_dotenv
     load_dotenv()
 
@@ -44,7 +45,7 @@ AWS_S3_OBJECT_PARAMETERS ={
 
 
 # configuration to run tests that involves S3
-if 'test' in sys.argv or os.environ.get('GITHUB_ACTIONS') == 'true':
+if os.getenv("DJANGO_ENV") == "test" or 'test' in sys.argv or os.environ.get('GITHUB_ACTIONS') == 'true':
     STORAGES = {
         "default": {
             "BACKEND": "django.core.files.storage.FileSystemStorage",
@@ -146,16 +147,6 @@ ENV = os.getenv('ENVIRONMENT', 'development').lower()
 
 def get_db_config():
     """Get database configuration based on environment."""
-    if ENV == 'github_actions':
-        return {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': 'github-actions',
-            'USER': 'postgres',
-            'PASSWORD': 'postgres',
-            'HOST': 'localhost',
-            'PORT': '5432'
-        }
-    
     if ENV == 'development':
         print('connecting to neaon')
         db_url = os.getenv("DATABASE_URL")

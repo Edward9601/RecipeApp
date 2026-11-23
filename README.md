@@ -1,112 +1,41 @@
-# 🍲 RecipeApp
-A Django-based recipe website where users can create, view, and manage their own recipes. Each recipe includes multiple ingredients and step-by-step instructions. Users can also add sub-recipes, upload images, and filter recipes by ingredient or title.
+# RecipeApp
 
-## 🌐 Live Demo
+RecipeApp is a server-rendered Django site for creating and browsing recipes. A recipe can have ingredients, ordered steps, categories, tags, images, and linked sub-recipes. Django templates render the pages; HTMX loads search results and form fragments; TypeScript handles browser interactions.
 
-WebSite URL: https://recipeapp-17q5.onrender.com
+The repository links a [live site](https://recipeapp-17q5.onrender.com) and describes its Render configuration in [`render.yaml`](render.yaml). See [known issues](docs/known-issues.md) before relying on that configuration for a new deployment.
 
-## 🔧 Tech Stack
-- Python 3.14
-- Django 6.1
-- PostgreSQL
-- Redis (for caching and session storage)
-- Render (deployment)
-- Bootstrap5
-- HTML/HTMX/CSS/JS/TypeScript (frontend)
+## Stack
 
-## 📦 Features
-- User registration and login (Django's built-in user model)
-- Create, edit, and delete personal recipes
-- Add multiple ingredients per recipe (with optional measurement)
-- Add ordered steps to each recipe
-- Sub-recipes: recipes within recipes, each with their own ingredients and steps
-- Filter recipes by ingredient names and recipe title
-- Responsive UI with Bootstrap5
-- Image upload for recipes (optional)
-- Caching with Redis for improved performance
-- Comprehensive backend form validation and unit tests
+- Python 3.14 and Django 6.1.3, as pinned by [`.python-version`](.python-version) and [`requirements.txt`](requirements.txt)
+- PostgreSQL for the configured development/deployment database; SQLite is used as a fallback when `DATABASE_URL` is missing and `DEBUG` remains true
+- Redis for Django cache and session storage
+- Django templates, Bootstrap 5, HTMX, and TypeScript; [`package-lock.json`](package-lock.json) locks the frontend dependency
+- S3 storage for uploaded media outside test runs
 
-## 🚀 Setup Instructions
+## Local setup
 
-1. **Clone the repository:**
-2. **Create and activate a virtual environment:**
-   ```bash
-   python3.14 -m venv .venv
-   source .venv/bin/activate
-   ```
-3. **Install Python dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. **Install Node.js and npm (if not already installed):**
-   - On macOS:
-     ```bash
-     brew install node
-     ```
-   - Or download from https://nodejs.org/
-5. **Install TypeScript and frontend dependencies:**
-   ```bash
-   npm install -g typescript
-   npm install
-   ```
-6. **Compile TypeScript:**
-   ```bash
-   tsc
-   ```
-   - Or use your project's build script if available (e.g., `npm run build`).
-7. **Set up environment variables:**
-   - Create a `.env` file in your project root or export variables in your shell for database, Redis, secret key, and (if using) AWS S3 storage.
-   - Example `.env` file:
-     ```env
-     SECRET_KEY='your-secret-key'
-     
-     # local development block
-     ENVIRONMENT='local'
-     DB_ENGINE='django.db.backends.postgresql'
-     DB_NAME='dev_db'
-     DB_USER='your-db-user'
-     DB_PASSWORD='your-db-password'
-     DB_HOST='localhost'
-     DB_PORT='5432'
+```bash
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+npm ci
+npm run build
+```
 
-     DATABASE_URL='postgresql://user:password@localhost:5432/yourdb'
-     LOCAL_REDIS_URL='redis://127.0.0.1:6379' # local develpment
-     REDIS_URL='redis://localhost:6379/1'
-     # AWS S3 (optional, for media storage)
-     AWS_ACCESS_KEY_ID='your-aws-access-key-id'
-     AWS_SECRET_ACCESS_KEY='your-aws-secret-access-key'
-     AWS_STORAGE_BUCKET_NAME='your-bucket-name'
-     AWS_S3_REGION_NAME='your-aws-region'
-     ```
-8. **Apply migrations:**
-   ```bash
-   python manage.py migrate
-   ```
-9. **Create a superuser (optional, for admin access):**
-   ```bash
-   python manage.py createsuperuser
-   ```
-10. **Run the development server:**
-    ```bash
-    python manage.py runserver
-    ```
-11. **Deploying to Render & Neon:**
-    - **Render:**
-      1. Push your code to a GitHub repository.
-      2. Create a new Web Service on Render and connect your repo.
-      3. Set environment variables in the Render dashboard (copy from your `.env` file, but never commit secrets to git).
-      4. Set the build and start commands:
-         - Build command: `pip install -r requirements.txt && npm install && npm run build && python manage.py collectstatic --noinput`
-         - Start command: `gunicorn mywebsite.wsgi`
-      5. Add a Render disk for media files if needed, or configure AWS S3 for media storage.
-      6. For static files, ensure you run `collectstatic` and configure your static/media settings for production.
-    - **Neon (PostgreSQL):**
-      1. Create a Neon project and database at https://neon.tech/.
-      2. Copy the connection string (e.g., `postgresql://...`) and set it as your `DATABASE_URL` in Render's environment variables.
-      3. Make sure your Django settings use `DATABASE_URL` for the database configuration.
-      4. Apply migrations after deployment: `python manage.py migrate` (can be set as a Render deploy hook).
+Set `SECRET_KEY` and the database/cache variables before running Django. [`mywebsite/settings.py`](mywebsite/settings.py) loads a root `.env` file unless `DJANGO_ENV` is `production` or `test`. The default `ENVIRONMENT=development` uses `DATABASE_URL` for PostgreSQL and `REDIS_URL` for Redis. For a local database configured with separate `DB_*` fields, set `ENVIRONMENT` to another value and provide `LOCAL_REDIS_URL`. Redis is needed for cached sessions and recipe list/detail requests. Uploaded files use S3 by default, so configure the `AWS_*` variables before testing uploads. Keep `.env` and credentials out of Git.
 
-## 🧠 Future Plans
-- Dockerization
-- Full React frontend
-- AWS Cognito
+```bash
+python manage.py migrate
+python manage.py runserver
+```
+
+For an isolated local smoke check without `.env`, `DJANGO_ENV=production SECRET_KEY=local-only python manage.py check` uses the current SQLite fallback. That fallback is an implementation detail and does not validate the PostgreSQL or Redis paths. See the [development guide](docs/development.md) for the exact environment mapping and test commands.
+
+## Where to work
+
+- [Repository map](docs/repo-map.md): routes, model relationships, templates, browser source, and deployment entry points
+- [Development and validation](docs/development.md): runtime setup, environment behavior, build and test commands
+- [Known issues](docs/known-issues.md): verified gaps to check before changing a related area
+- [Agent guidance](AGENTS.md): project conventions for coding assistants
+
+Edit browser code in [`src/`](src/) and run `npm run build` to regenerate the tracked files in [`static/js/`](static/js/). Django tests run with `python manage.py test`; current coverage is limited and requires a working Redis configuration. The TypeScript build is the only configured frontend check.

@@ -12,4 +12,4 @@ applyTo: "src/**/*.ts"
 - Use `textContent` for user-controlled text. Do not interpolate dynamic values into `innerHTML`; if markup is necessary, construct elements and set attributes explicitly.
 - Add unit tests for non-trivial behavior and regressions. The repository currently has no TypeScript test runner, and `tsconfig.json` excludes `*.spec.ts`; any new tests must be runnable and included in a test/type-check configuration rather than being inert files.
 - Run `npm run build` after TypeScript changes and inspect the generated-output diff. `package.json` currently has no test script.
-- Add inline comments only when they explain a non-obvious state transition, browser/API constraint, or invariant.
+- Add useful inline comments beside non-obvious state transitions, HTMX or DOM timing constraints, browser/API workarounds, error catches, and edge cases. Explain the reason and expected behavior; keep comments current and avoid narrating obvious operations.

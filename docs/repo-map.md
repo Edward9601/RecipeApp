@@ -27,7 +27,7 @@ The current schema is defined in [`recipes/models/`](../recipes/models/):
 - `RecipeSubRecipe` is the explicit through model for parent/sub-recipe relationships.
 - `RecipeImage` associates uploaded images with a recipe.
 
-The schema history is in [`recipes/migrations/`](../recipes/migrations/). The migration chain ends at `0046`; migration `0046` removes the former standalone sub-recipe models. Treat migrations as deployment history and inspect them before changing the current model structure.
+The schema history is in [`recipes/migrations/`](../recipes/migrations/). The migration chain currently ends at `0047`; migration `0046` removes the former standalone sub-recipe models, and `0047` aligns the `Recipe.parent_recipe` model state. Treat migrations as deployment history and inspect them before changing the current model structure.
 
 ## Frontend source and templates
 

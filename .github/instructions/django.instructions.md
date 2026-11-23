@@ -14,5 +14,4 @@ applyTo: "**/*.py"
 - Add Django `TestCase` coverage for validation, permissions, persistence, and regression cases. Place recipe tests under `recipes/tests/`; verify that the tests actually run with `python manage.py test`.
 - Treat migrations as persistent deployment history. Generate and review schema changes with Django migration commands; do not edit an old migration or delete/squash history as an incidental cleanup.
 - Avoid broad exception catches and success-shaped fallbacks. Preserve useful HTTP status codes and validation details, and log unexpected failures through the project's logging conventions rather than `print`.
-- Add inline comments only when they explain a non-obvious invariant, migration/data-safety constraint, or design decision.
 - Check [known issues](../../docs/known-issues.md) when working around settings, cache behavior, recipe ownership, image storage, or sub-recipe relations; document any intentional behavior change.

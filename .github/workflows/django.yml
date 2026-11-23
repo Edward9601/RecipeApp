@@ -1,65 +1,59 @@
-name: Django CI/CD
-on: # Triggering events
+name: Django CI
+
+on:
   push:
-    branches: [ main, develop ]
+    branches: [main, develop]
   pull_request:
-    branches: [ main, develop ]
+    branches: [main, develop]
 
 jobs:
-  check-branch:
+  test:
     runs-on: ubuntu-latest
-    steps:
-      - name: Set continue flag
-        id: check
-        run: |
-          if [[ "${{ github.event.pull_request.base.ref }}" == "main" && "${{ github.event.pull_request.head.ref }}" == "develop" ]]; then
-            echo "skip=true" >> $GITHUB_OUTPUT
-          else
-            echo "skip=false" >> $GITHUB_OUTPUT
-          fi
-    outputs:
-      skip: ${{ steps.check.outputs.skip }}
-  build:
-    needs: check-branch
-    if: needs.check-branch.outputs.skip == 'false'
-    runs-on: ubuntu-latest
-    strategy:
-      max-parallel: 4
-      matrix:
-        python-version: ["3.14"]
+    env:
+      DJANGO_ENV: test
+      ENVIRONMENT: test
+      SECRET_KEY: github-actions-test-key
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: recipeapp_ci
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      LOCAL_REDIS_URL: redis://127.0.0.1:6379/0
     services:
       postgres:
         image: postgres:15
-        ports:
-          - 5432:5432
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: github-actions
+          POSTGRES_DB: recipeapp_ci
+        ports:
+          - 5432:5432
         options: >-
           --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v6
-      with:
-        python-version: ${{ matrix.python-version }}
-    - name: Install Dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-    - name: Run Migrations
-      run: python manage.py migrate
-    - name: Run Tests
-      env:
-        GITHUB_WORKFLOW: true
-        DJANGO_ENV: development
-
-        DB_NAME: ${{ secrets.DB_NAME }}
-        SECRET_KEY: ${{ secrets.SECRET_KEY }}
-        HOST: ${{ secrets.HOST }}
-        PASSWORD: ${{ secrets.PASSWORD }}
-        PORT: ${{ secrets.PORT }}
-        USER: ${{ secrets.USER }}
-      run: |
-        python manage.py test
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check Django configuration
+        run: python manage.py check
+      - name: Apply migrations to CI PostgreSQL
+        run: python manage.py migrate --noinput
+      - name: Run Django tests
+        run: python manage.py test --noinput
