@@ -42,9 +42,12 @@ class SubRecipeListView(ListView):
 
     def search(self, request):
         search = request.GET.get('search_text')
-        search_type = request.GET.get('searchType')
+        # Same default as the shared search form. Any other non-blank value
+        # still means ingredient search, which is how this view already treated
+        # every value other than "title".
+        search_type = (request.GET.get('searchType') or '').strip().lower() or 'title'
         if search:
-            if search_type.lower() == 'title':
+            if search_type == 'title':
                 sub_recipes = self.model.objects.filter(title__icontains=search, is_sub_recipe=True)
             else:
                 sub_ingredients_to_search = [ingredient.strip() for ingredient in search.split(',') if ingredient.strip()]

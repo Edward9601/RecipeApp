@@ -57,15 +57,23 @@ class RecipeListView(ListView):
 
     def search(self, request):
         search_elements = request.GET.get('search_text')
-        search_type = request.GET.get('searchType')
+        # The shared search form's first option is "title". Callers that omit
+        # searchType used to crash on None.lower(). A non-blank unknown value
+        # still returns 400 below.
+        search_type = (request.GET.get('searchType') or '').strip().lower() or 'title'
 
         if search_elements:
-            if search_type.lower() == 'title':
-                recipes = self.model.objects.filter(title__icontains=search_elements)
-            elif search_type.lower() == 'ingredient':
+            if search_type == 'title':
+                # HTMX search bypasses get_queryset(), which is the other place
+                # this list excludes sub-recipes. Keep the same boundary here.
+                recipes = self.model.objects.filter(
+                    title__icontains=search_elements,
+                    is_sub_recipe=False,
+                )
+            elif search_type == 'ingredient':
                 ingredients_to_search = [ingredient.strip() for ingredient in search_elements.split(',') if ingredient.strip()]
 
-                query_set = self.model.objects.all()
+                query_set = self.model.objects.filter(is_sub_recipe=False)
                 for ingredient in ingredients_to_search:
                     query_set = query_set.filter(ingredients__name__icontains=ingredient)
                 recipes = query_set.distinct()
