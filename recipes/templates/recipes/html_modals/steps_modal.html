@@ -15,7 +15,7 @@
                                 {{ steps_formset.management_form }}
                                 <div id="steps-formset" class="steps-container">
                                     {% for steps_form in steps_formset %}
-                                        <div class="step-card mb-4" style="max-width: 600px; margin: 0 auto;">
+                                        <div class="step-card">
                                             {{ steps_form.id }}
                                             <div class="step-form border p-4 rounded shadow">
                                                 <div class="mb-3">
@@ -36,11 +36,11 @@
                                         <div class="step-card">
                                             <div class="step-form border p-4 rounded shadow">
                                                 <div class="mb-3">
-                                                    {{ steps_formset.empty_form.order.label_tag.as_hidden }} {{ steps_formset.empty_form.order }}
+                                                    {{ steps_formset.empty_form.order }}
                                                     {{ steps_formset.empty_form.description.label_tag }} {{ steps_formset.empty_form.description }}
                                                 </div>
                                                 <div class="text-end">
-                                                    <button type="button" class="remove-button btn btn-secondary mt-2">Remove</button>
+                                                    <button type="button" class="remove-button btn btn-secondary">Remove</button>
                                                 </div>
                                                 {{ steps_formset.empty_form.DELETE.as_hidden }}
                                             </div>

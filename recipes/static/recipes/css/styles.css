@@ -1,21 +1,107 @@
-.image {
-        width: 100%;
-        height: 250px;
-        object-fit: cover; /* Crops the image to fill the size */
-        border-radius: 10px; /* Optional: Round corners */
-        transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+#results .card,
+:is(.recipe-detail-container, .sub-recipe-detail-container) .card {
+    border-color: var(--line);
+    border-radius: var(--card-radius);
+    background-color: var(--surface);
+    box-shadow: var(--card-shadow);
+}
+
+#results {
+    padding-inline: 0;
+    margin-block-start: 1rem;
+}
+
+#results .row > .col-md-4 {
+    display: flex;
+}
+
+#results .card {
+    width: 100%;
+    margin-block: 0 !important;
+}
+
+#results .card-body {
+    padding: 1.125rem;
+}
+
+#results .card > a:has(> .image) {
+    display: block;
+    aspect-ratio: 4 / 3;
+    padding: 2.5%;
+    overflow: hidden;
+    background-color: var(--accent-tint);
+    border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;
+}
+
+#results .image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#results .card > a:is(:hover, :focus-visible) > .image {
+    filter: drop-shadow(0 4px 8px rgb(44 37 32 / 25%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #results .image {
+        transition: transform 0.3s ease, filter 0.3s ease;
     }
 
-.image:hover {
-    transform: scale(1.05); /* Slightly enlarge the image on hover */
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Add a subtle shadow */
+    #results .card > a:is(:hover, :focus-visible) > .image {
+        transform: scale(1.05);
+    }
 }
 
-.card-title {
-    font-family: Arial, sans-serif;
-    margin: 20px;
+#results .card-title {
+    color: var(--ink);
+    text-decoration-color: transparent;
+    text-underline-offset: 0.18em;
 }
 
+#results .card-title:hover,
+#results .card-title:focus-visible {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+}
+
+#results .card-title h5 {
+    display: inline;
+    font-family: var(--heading-font);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+#results .card-text {
+    color: var(--muted-ink);
+    margin-top: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+form[hx-target="#results"] .input-group {
+    width: min(100%, 36rem) !important;
+}
+
+form[hx-target="#results"] .form-select {
+    flex: 0 1 8rem;
+    min-width: 5rem;
+}
+
+:is(.recipe-detail-container, .sub-recipe-detail-container) .card-img-top {
+    border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;
+}
+
+#steps-formset .step-card {
+    max-width: 600px;
+    margin-inline: auto;
+    margin-bottom: 1.5rem;
+}
+
+#steps-formset .step-form textarea {
+    display: block;
+    width: 100%;
+}
 
 .ingredients-container {
     display: flex;
@@ -43,10 +129,10 @@
     position: relative;
 }
 .dropdown-filter-panel {
-    background: #fff;
-    border: 1px solid #dee2e6;
-    border-radius: 0.5rem;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
     padding: 1.5rem 1rem 1rem 1rem;
     margin-top: 0.5rem;
     z-index: 10;
@@ -60,6 +146,11 @@
 .dropdown-filter-panel.open {
     max-height: 1000px; /* Large enough for content */
     opacity: 1;
+}
+.dropdown-filter-panel:not(.open) {
+    margin-top: 0;
+    padding-block: 0;
+    border-block-width: 0;
 }
 .filter-checkbox-list label {
     display: block;
